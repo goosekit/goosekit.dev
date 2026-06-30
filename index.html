@@ -2240,19 +2240,6 @@
 
   <script>
     (function () {
-      const els = document.querySelectorAll('[data-launch-countdown]');
-      if (els.length) {
-        const deadline = new Date('2026-04-30T21:59:59Z');
-        const now = new Date();
-        const days = Math.ceil((deadline - now) / 86400000);
-        let text = 'Goosekit tools stay free and browser-based';
-        if (days > 1) text = `⚡ ${days} days left in the current offer — check fit first`;
-        else if (days === 1) text = '⚡ 1 day left in the current offer — check fit first';
-        else if (days === 0) text = '⚡ Current offer closes today — check fit first';
-        els.forEach(el => { el.textContent = text; });
-      }
-
-
       const searchInput = document.getElementById('search');
       const grid = document.getElementById('grid');
       const toolsCount = document.getElementById('tools-count');
