@@ -3,6 +3,36 @@ Allow: /
 
 # Keep redirect hops, internal planning files, and thin utility pages out of crawl paths
 Disallow: /go/
+Disallow: /api/
+Disallow: /pro/
+Disallow: /billing-health-support/
+Disallow: /billing-reconciliation-query-builder/
+Disallow: /goose-monitor/
+Disallow: /nextjs-supabase-stripe-setup-help/
+Disallow: /refund-radar/
+Disallow: /ship-it-kit/
+Disallow: /ship-it-kit-checklist/
+Disallow: /ship-it-kit-flash/
+Disallow: /ship-it-kit-gumroad/
+Disallow: /ship-it-kit-lite/
+Disallow: /ship-it-kit-quick-fit/
+Disallow: /ship-it-kit-setup-help/
+Disallow: /ship-it-kit-thank-you/
+Disallow: /ship-it-kit-weekend/
+Disallow: /stripe-billing-reliability-checklist/
+Disallow: /stripe-customer-portal-cancel-supabase-access/
+Disallow: /stripe-customer-portal-plan-change-supabase-access/
+Disallow: /stripe-paid-but-no-access-supabase/
+Disallow: /stripe-past-due-unpaid-supabase-access/
+Disallow: /stripe-renewed-but-credits-not-added-supabase/
+Disallow: /stripe-supabase-billing-drift-check/
+Disallow: /stripe-supabase-revenue-leak-audit/
+Disallow: /stripe-unpaid-still-has-access-supabase/
+Disallow: /stripe-webhook-supabase-not-updating/
+Disallow: /use-cases/hash-generator-api/
+Disallow: /use-cases/json-formatter-api/
+Disallow: /use-cases/password-generator-api/
+Disallow: /use-cases/uuid-generator-api/
 Disallow: /golden-goose/
 Disallow: /marketing/
 Disallow: /scripts/

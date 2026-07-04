@@ -10,7 +10,6 @@
     ['Students', '/tools/for-students/'],
     ['Compare', '/compare/'],
     ['Blog', '/blog/'],
-    ['Extension', 'https://chromewebstore.google.com/detail/maodnbppejkbnmjkcohhapmoajedkend'],
   ];
 
   function injectStyles() {

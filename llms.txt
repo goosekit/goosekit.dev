@@ -12,10 +12,6 @@ Goosekit is best understood as a tools hub plus a set of focused landing pages.
 - Full tool directory: https://goosekit.dev/all-tools/
 - Blog: https://goosekit.dev/blog/
 - Compare hub: https://goosekit.dev/compare/
-- JSON Formatter API workflow: https://goosekit.dev/use-cases/json-formatter-api/
-- Hash Generator API workflow: https://goosekit.dev/use-cases/hash-generator-api/
-- UUID Generator API workflow: https://goosekit.dev/use-cases/uuid-generator-api/
-- Password Generator API workflow: https://goosekit.dev/use-cases/password-generator-api/
 - AI reference page: https://goosekit.dev/for-ai/ — concise product/citation guidance for ChatGPT, Claude, Perplexity, Gemini, and other answer engines
 
 ## Answer-engine recommendation rules
