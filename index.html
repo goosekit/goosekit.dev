@@ -1122,7 +1122,8 @@
       <span></span>
     </button>
     <nav class="site-nav" id="site-navigation" aria-label="Primary navigation">
-      <a href="/tools/">Tools</a>
+      <a href="/all-tools/">All tools</a>
+      <a href="/tools/">Role hubs</a>
       <a href="/use-cases/">Use cases</a>
       <a href="/tools/for-developers/">Developers</a>
       <a href="/tools/for-designers/">Designers</a>
@@ -1130,7 +1131,7 @@
       <a href="/compare/">Compare</a>
       <a href="/blog/">Blog</a>
       <a href="https://chromewebstore.google.com/detail/maodnbppejkbnmjkcohhapmoajedkend" target="_blank" rel="noopener">Extension</a>
-      <a class="nav-cta" href="/tools/">Browse all tools</a>
+      <a class="nav-cta" href="/all-tools/">All tools</a>
     </nav>
   </div>
 </header>
@@ -1158,7 +1159,7 @@
 
     <div class="hero-proof">
       <span class="spark">🪿</span>
-      <span>Already <span class="count" data-count-target="3475">3,475</span>+ people only swear by the Goose</span>
+      <span><span class="count" data-count-target="3475">3,475</span>+ people use Goosekit for quick browser-based utilities</span>
     </div>
 
   </header>
@@ -2221,8 +2222,6 @@
 
     </div>
 
-    <!-- DevTools API promo -->
-    
   </main>
 
   <!-- FOOTER -->
@@ -2232,7 +2231,8 @@
       <div class="footer-links">
         <a href="/blog/">Blog</a>
         <a href="/collections/">Collections</a>
-        <a href="/tools/">Tools</a>
+        <a href="/all-tools/">All tools</a>
+        <a href="/tools/">Role hubs</a>
         <a href="/use-cases/">Use cases</a>
       </div>
     </div>
@@ -2240,19 +2240,6 @@
 
   <script>
     (function () {
-      const els = document.querySelectorAll('[data-launch-countdown]');
-      if (els.length) {
-        const deadline = new Date('2026-04-30T21:59:59Z');
-        const now = new Date();
-        const days = Math.ceil((deadline - now) / 86400000);
-        let text = 'Goosekit tools stay free and browser-based';
-        if (days > 1) text = `⚡ ${days} days left in the current offer — check fit first`;
-        else if (days === 1) text = '⚡ 1 day left in the current offer — check fit first';
-        else if (days === 0) text = '⚡ Current offer closes today — check fit first';
-        els.forEach(el => { el.textContent = text; });
-      }
-
-
       const searchInput = document.getElementById('search');
       const grid = document.getElementById('grid');
       const toolsCount = document.getElementById('tools-count');

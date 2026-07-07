@@ -4,7 +4,8 @@
   var LEGACY_STYLE_IDS = ['gk-homepage-header-copy-styles'];
 
   var navLinks = [
-    ['Tools', '/tools/'],
+    ['All tools', '/all-tools/'],
+    ['Role hubs', '/tools/'],
     ['Developers', '/tools/for-developers/'],
     ['Designers', '/tools/for-designers/'],
     ['Students', '/tools/for-students/'],
