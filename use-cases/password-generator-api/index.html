@@ -5,12 +5,12 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Password Generator API for Internal Tools and Automation | Goosekit</title>
-  <meta name="description" content="Need password generation inside controlled scripts, admin tooling, onboarding flows, or test fixtures? Test Goosekit's password endpoint, then request production API access with policy and volume details.">
+  <title>Password Generator Workflow for Temporary Credentials | Goosekit</title>
+  <meta name="description" content="Generate temporary passwords in your browser with Goosekit's free password generator. No signup, no API key, no upsell.">
   <link rel="canonical" href="https://goosekit.dev/use-cases/password-generator-api/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Password Generator API for Internal Tools and Automation">
-  <meta property="og:description" content="A practical path from one-off browser password generation to production password generation API access for controlled internal workflows and automation.">
+  <meta property="og:title" content="Password Generator Workflow for Temporary Credentials">
+  <meta property="og:description" content="A practical browser workflow for generating temporary passwords, QA fixtures, and random strings without signup.">
   <meta property="og:url" content="https://goosekit.dev/use-cases/password-generator-api/">
   <meta property="og:site_name" content="Goosekit">
   <script defer src="/posthog.js"></script>
@@ -19,8 +19,8 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Password Generator API for Internal Tools and Automation",
-    "description": "Need password generation inside controlled scripts, admin tooling, onboarding flows, or test fixtures? Test Goosekit's password endpoint, then request production API access with policy and volume details.",
+    "headline": "Password Generator Workflow for Temporary Credentials",
+    "description": "Generate temporary passwords in your browser with Goosekit's free password generator. No signup, no API key, no upsell.",
     "mainEntityOfPage": "https://goosekit.dev/use-cases/password-generator-api/",
     "publisher": { "@type": "Organization", "name": "Goosekit", "url": "https://goosekit.dev" },
     "dateModified": "2026-06-18"
@@ -67,9 +67,9 @@
 <body data-seo-use-case="password-generator-api">
 <header class="site-header"><div class="site-header-inner"><a class="site-brand" href="/"><img src="/logo-dark.png" alt="Goosekit"></a><nav class="site-nav"><a href="/tools/">Tools</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/blog/">Blog</a></nav></div></header>
 <section class="hero"><div class="wrap">
-  <span class="eyebrow">Production API workflow</span>
-  <h1>Password generator API for controlled internal workflows</h1>
-  <p class="lead">A browser password generator is best for one-off personal use. A password generation endpoint only makes sense when the workflow is controlled: admin tooling, onboarding automation, QA fixtures, temporary credentials, or scripts that immediately hand the value to a secure destination.</p>
+  <span class="eyebrow">Free browser workflow</span>
+  <h1>Password generator workflow for temporary credentials</h1>
+  <p class="lead">Use Goosekit's free browser password generator for one-off temporary credentials, QA fixtures, demo accounts, and random strings you can copy immediately.</p>
   <div class="cta-row">
     <a class="btn" href="/password/?ref=password_generator_api_try_browser" data-ph-event="seo_use_case_tool_clicked" data-ph-product="password_generator" data-ph-location="password_generator_api_browser_tool">Try browser password tool first</a>
   </div>
@@ -77,12 +77,12 @@
 <main><div class="wrap grid">
   <article>
     <section class="card">
-      <h2>When a password generator API can be justified</h2>
+      <h2>When the password generator workflow helps</h2>
       <ul>
         <li>An admin workflow creates temporary credentials and immediately sends users through a forced reset.</li>
         <li>A QA or staging script needs throwaway passwords for seeded accounts and test runs.</li>
         <li>An internal tool needs policy-shaped random strings for demos, fixtures, or non-sensitive automation.</li>
-        <li>A backend flow needs consistent length, symbol, number, and ambiguity rules across teams.</li>
+        <li>You need consistent length, symbol, number, and ambiguity rules without installing anything.</li>
       </ul>
     </section>
 
@@ -92,47 +92,74 @@
     </section>
 
     <section class="card">
-      <h2>Free testing path</h2>
-      <p>Use the free endpoint to validate policy options and response shape before requesting production access.</p>
-      <pre>GET https://goosekit-password.goosekit.workers.dev/generate?length=32&symbols=true</pre>
-      <p class="muted">The testing tier is intentionally small. Production access is for controlled workflows where the handling path is clear.</p>
+      <h2>Free browser path</h2>
+      <p>Open the browser tool, choose length and character rules, generate a password, then copy it into your local workflow.</p>
+      <pre>Open https://goosekit.dev/password/
+Choose length, symbols, numbers, and ambiguity rules
+Generate one or several passwords
+Copy the value you need</pre>
+      <p class="muted">For long-lived production credentials, generate and store values inside your own trusted backend or secrets manager.</p>
     </section>
 
     <section class="card">
-      <h2>Production request checklist</h2>
+      <h2>Quick workflow checklist</h2>
       <ol class="steps">
         <li>Confirm the policy: length, symbols, numbers, excluded characters, memorable phrase mode, or temporary credential rules.</li>
-        <li>Estimate monthly generations and whether usage is steady, batch-based, bursty, or tied to QA/CI runs.</li>
-        <li>Explain the handling path: where the generated value goes, how long it lives, and whether the user must rotate it.</li>
-        <li>Include commercial context and deadline so production access can be scoped honestly.</li>
+        <li>Decide whether the value is temporary, a fixture, or a local random string.</li>
+        <li>Set the length and character rules before generating.</li>
+        <li>Copy the value only into the destination you trust.</li>
       </ol>
     </section>
 
     <section class="card">
-      <h2>What the packet builder asks</h2>
-      <p>The builder is short: pick the password endpoint, then fill seven required fields so the request can be answered and scoped without a back-and-forth. Bring reply email, expected monthly volume, where it runs, endpoint-specific details, commercial context, paid access expectation, and what breaks without the API.</p>
+      <h2>Related cleanup moves</h2>
+      <p>Use the UUID, hash, and timestamp tools when you need safe test identifiers or debugging values that are not passwords.</p>
     </section>
 
     <section class="card note">
-      <h2>Request production access</h2>
-      <p>If this endpoint belongs in a controlled workflow, send the packet with reply email, policy, volume, handling path, commercial/client-facing use, deadline, and what breaks without access.</p>
+      <h2>Open the free password tool</h2>
+      <p>Start with the browser password generator. It is free, no signup, and designed for quick temporary credential work.</p>
       <p></p>
     </section>
   </article>
   <aside>
-    <section class="card"><h2>API path</h2><div class="tool-list"><a href="/password/?ref=password_generator_api_sidebar_browser">Browser password generator</a><a href="/use-cases/uuid-generator-api/">UUID generator API workflow</a></div></section>
-    <section class="card related"><h2>Related workflows</h2><a href="/use-cases/api-testing-tools/">API testing tools</a><a href="/use-cases/uuid-generator-test-data/">UUID generator for test data</a><a href="/use-cases/hash-generator-api/">Hash generator API workflow</a></section>
-    <section class="card"><h2>Lead quality rule</h2><p class="muted">A click is not a lead. Count it only when a real request includes reply email, policy, volume, handling path, production context, commercial use, deadline, and willingness to pay.</p></section>
+    <section class="card"><h2>Tool path</h2><div class="tool-list"><a href="/password/?ref=password_generator_api_sidebar_browser">Browser password generator</a><a href="/use-cases/uuid-generator-test-data/">UUID generator for test data</a></div></section>
+    <section class="card related"><h2>Related workflows</h2><a href="/use-cases/api-testing-tools/">API testing tools</a><a href="/use-cases/uuid-generator-test-data/">UUID generator for test data</a><a href="/use-cases/hash-generator-api/">Hash generator workflow</a></section>
+    <section class="card"><h2>Privacy note</h2><p class="muted">Do not paste private credentials, customer data, bearer tokens, or payment secrets into any online utility unless you have permission.</p></section>
   </aside>
 </div></main>
-<footer><div class="wrap">Goosekit - free browser tools and production utility API pilots for developers.</div></footer>
+<footer><div class="wrap">Goosekit - free browser tools for developers.</div></footer>
 <script>
 (function() {
   var slug = document.body.getAttribute('data-seo-use-case');
+  var workflow = 'password_generator_api';
+  var tool = 'password_generator';
   function capture(name, props) {
     if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, props || {});
   }
-  capture('seo_use_case_page_viewed', { slug: slug, page_type: 'seo_use_case', product: 'goosekit_api' });
+  capture('seo_use_case_page_viewed', { slug: slug, page_type: 'seo_use_case', product: tool });
+  capture('developer_workflow_intent_clicked', {
+    slug: slug,
+    workflow: workflow,
+    tool: tool,
+    action: 'browser_workflow_use_case_viewed',
+    product: tool,
+    page_type: 'seo_use_case',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  });
+  document.querySelectorAll('a[data-ph-event="seo_use_case_tool_clicked"]').forEach(function(link) {
+    link.addEventListener('click', function() {
+      capture('developer_workflow_intent_clicked', {
+        slug: slug,
+        workflow: workflow,
+        tool: tool,
+        action: 'browser_tool_from_api_use_case_clicked',
+        product: tool,
+        target_href: link.getAttribute('href') || null,
+        countability: 'not_a_lead_not_checkout_not_revenue'
+      });
+    });
+  });
 })();
 </script>
 </body>

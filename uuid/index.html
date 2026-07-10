@@ -376,6 +376,26 @@ const $historyContainer = document.getElementById('historyContainer');
 const $historyCount = document.getElementById('historyCount');
 const $toast = document.getElementById('toast');
 
+function captureDeveloperUtility(eventName, props) {
+  if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+  window.posthog.capture(eventName, Object.assign({
+    product: 'uuid_generator',
+    page_path: '/uuid/',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  }, props || {}));
+}
+
+function countBucket(count) {
+  if (count <= 1) return 'single';
+  if (count <= 10) return '2_to_10';
+  if (count <= 50) return '11_to_50';
+  return '51_to_100';
+}
+
+captureDeveloperUtility('developer_workflow_intent_clicked', {
+  action: 'uuid_tool_viewed'
+});
+
 // UUID v4 using crypto.getRandomValues
 function uuidv4() {
   const b = new Uint8Array(16);
@@ -450,6 +470,13 @@ window.generate = function() {
   }
   if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
   renderHistory();
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'generate_succeeded',
+    uuid_version: 'v' + currentVersion,
+    count_bucket: countBucket(count),
+    uppercase_enabled: document.getElementById('uppercaseToggle').checked,
+    hyphens_removed: document.getElementById('noHyphensToggle').checked
+  });
 };
 
 function renderOutput() {
@@ -464,7 +491,17 @@ window.rerender = function() {
 window.copyOutput = function() {
   const text = $output.textContent;
   if (!text) return toast('Nothing to copy');
-  navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard!')).catch(() => toast('Copy failed'));
+  navigator.clipboard.writeText(text).then(() => {
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: 'output',
+      uuid_version: 'v' + currentVersion,
+      count_bucket: countBucket(currentRawUuids.length),
+      uppercase_enabled: document.getElementById('uppercaseToggle').checked,
+      hyphens_removed: document.getElementById('noHyphensToggle').checked
+    });
+    toast('Copied to clipboard!');
+  }).catch(() => toast('Copy failed'));
 };
 
 window.clearOutput = function() {

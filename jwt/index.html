@@ -466,6 +466,24 @@
 
     const SAMPLE_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiZW1haWwiOiJqb2huQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzQzNDUwMDAwLCJleHAiOjE3NDM1MzY0MDAsImlzcyI6ImF1dGgubXlhcHAuY29tIiwiYXVkIjoibXlhcHAuY29tIn0.X7VpDRCJkjGhN_qB7nHKL3Zr8O5gF0xQ2mWy4VaRdNc';
 
+    function bucketChars(length) {
+        if (length < 500) return 'lt_500';
+        if (length < 2000) return '500_2k';
+        if (length < 8000) return '2k_8k';
+        return 'gt_8k';
+    }
+
+    function captureDeveloperUtility(eventName, props) {
+        if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+        window.posthog.capture(eventName, Object.assign({
+            product: 'developer_utility',
+            workflow: 'jwt_decoder',
+            tool: 'jwt_decoder',
+            page_path: '/jwt/',
+            countability: 'not_a_lead_not_checkout_not_revenue'
+        }, props || {}));
+    }
+
     const CLAIM_LABELS = {
         iss: 'Issuer', sub: 'Subject', aud: 'Audience', exp: 'Expiration',
         nbf: 'Not Before', iat: 'Issued At', jti: 'JWT ID',
@@ -503,6 +521,11 @@
 
     function copyText(text, btn) {
         navigator.clipboard.writeText(text).then(() => {
+            captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+                action: 'copy_clicked',
+                source: btn.dataset.copySource || 'decoded_section',
+                byte_bucket: bucketChars(text.length)
+            });
             const orig = btn.textContent;
             btn.textContent = '✓ Copied';
             setTimeout(() => btn.textContent = orig, 1500);
@@ -588,7 +611,7 @@
                 <div class="panel">
                     <div class="panel-header header-panel">
                         <span>🟠 Header</span>
-                        <button class="copy-btn" onclick="copyText(\`${headerJson.replace(/`/g, '\\`').replace(/\\/g, '\\\\')}\`, this)">Copy</button>
+                        <button class="copy-btn" data-copy-source="header" onclick="copyText(\`${headerJson.replace(/`/g, '\\`').replace(/\\/g, '\\\\')}\`, this)">Copy</button>
                     </div>
                     <div class="panel-body"><pre>${syntaxHighlight(headerJson)}</pre></div>
                 </div>
@@ -596,7 +619,7 @@
                 <div class="panel">
                     <div class="panel-header payload-panel">
                         <span>🔵 Payload</span>
-                        <button class="copy-btn" onclick="copyText(\`${payloadJson.replace(/`/g, '\\`').replace(/\\/g, '\\\\')}\`, this)">Copy</button>
+                        <button class="copy-btn" data-copy-source="payload" onclick="copyText(\`${payloadJson.replace(/`/g, '\\`').replace(/\\/g, '\\\\')}\`, this)">Copy</button>
                     </div>
                     <div class="panel-body">
                         <pre>${syntaxHighlight(payloadJson)}</pre>
@@ -607,7 +630,7 @@
                 <div class="panel">
                     <div class="panel-header signature-panel">
                         <span>🔴 Signature</span>
-                        <button class="copy-btn" onclick="copyText('${parts[2]}', this)">Copy</button>
+                        <button class="copy-btn" data-copy-source="signature" onclick="copyText('${parts[2]}', this)">Copy</button>
                     </div>
                     <div class="panel-body">
                         <pre style="color: var(--signature-color);">${escapeHtml(parts[2])}</pre>
@@ -618,6 +641,17 @@
                 </div>
             </div>
         `;
+
+        captureDeveloperUtility('developer_tool_action_completed', {
+            action: 'decode_succeeded',
+            byte_bucket: bucketChars(token.length),
+            token_parts_valid: true,
+            has_exp: Boolean(payload.exp),
+            has_nbf: Boolean(payload.nbf),
+            expired_state: payload.exp ? (payload.exp < now ? 'expired' : 'valid_or_future') : 'no_exp',
+            algorithm_present: Boolean(header.alg),
+            claim_count_bucket: entries.length < 5 ? 'lt_5' : entries.length < 12 ? '5_11' : 'gte_12'
+        });
     }
 
     function escapeHtml(str) {
@@ -645,11 +679,13 @@
     function loadSample() {
         input.value = SAMPLE_JWT;
         decode();
+        captureDeveloperUtility('developer_tool_action_completed', { action: 'sample_loaded' });
     }
 
     function clearAll() {
         input.value = '';
         decode();
+        captureDeveloperUtility('developer_tool_action_completed', { action: 'clear_clicked' });
     }
 
     input.addEventListener('input', decode);

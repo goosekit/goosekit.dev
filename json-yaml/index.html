@@ -529,6 +529,24 @@
     const outputLabel = document.getElementById('outputLabel');
     const indentEl = document.getElementById('indent');
 
+    function bucketChars(length) {
+      if (length < 1024) return 'lt_1kb';
+      if (length < 1024 * 100) return '1kb_100kb';
+      if (length < 1024 * 1024) return '100kb_1mb';
+      return 'gt_1mb';
+    }
+
+    function captureDeveloperUtility(eventName, props) {
+      if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+      window.posthog.capture(eventName, Object.assign({
+        product: 'developer_utility',
+        workflow: 'json_yaml_converter',
+        tool: 'json_yaml_converter',
+        page_path: '/json-yaml/',
+        countability: 'not_a_lead_not_checkout_not_revenue'
+      }, props || {}));
+    }
+
     function updateLabels() {
       if (dirEl.value === 'json2yaml') {
         inputLabel.textContent = 'INPUT (JSON)';
@@ -552,14 +570,19 @@
       outputEl.value = tmp;
       statusEl.textContent = '';
       statusEl.className = '';
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'swap_clicked',
+        direction: dirEl.value
+      });
     }
 
     function convert() {
       const indent = parseInt(indentEl.value);
+      const direction = dirEl.value;
       statusEl.textContent = '';
       statusEl.className = 'error';
       try {
-        if (dirEl.value === 'json2yaml') {
+        if (direction === 'json2yaml') {
           const obj = JSON.parse(inputEl.value);
           outputEl.value = jsonToYaml(obj, indent);
         } else {
@@ -568,6 +591,13 @@
         }
         statusEl.textContent = '✓ Converted successfully';
         statusEl.className = 'success';
+        captureDeveloperUtility('developer_tool_action_completed', {
+          action: 'convert_succeeded',
+          direction,
+          indent,
+          input_byte_bucket: bucketChars(inputEl.value.length),
+          output_byte_bucket: bucketChars(outputEl.value.length)
+        });
       } catch (e) {
         statusEl.textContent = '✗ ' + e.message;
         statusEl.className = 'error';
@@ -577,6 +607,11 @@
     function copyText(which) {
       const el = document.getElementById(which);
       navigator.clipboard.writeText(el.value).then(() => {
+        captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+          action: which === 'input' ? 'copy_input_clicked' : 'copy_output_clicked',
+          direction: dirEl.value,
+          byte_bucket: bucketChars(el.value.length)
+        });
         statusEl.textContent = '✓ Copied to clipboard';
         statusEl.className = 'success';
         setTimeout(() => { if (statusEl.textContent.includes('Copied')) statusEl.textContent = ''; }, 2000);

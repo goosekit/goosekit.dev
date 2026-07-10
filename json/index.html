@@ -890,6 +890,29 @@
   let lastOutput = '';
   let toastTimer = null;
 
+  function captureDeveloperUtility(eventName, props = {}) {
+    if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+    window.posthog.capture(eventName, Object.assign({
+      product: 'json_formatter',
+      page_path: '/json/',
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    }, props));
+  }
+
+  function byteBucket(text) {
+    const bytes = new TextEncoder().encode(text || '').length;
+    if (bytes < 1024) return 'lt_1kb';
+    if (bytes < 10 * 1024) return '1kb_10kb';
+    if (bytes < 100 * 1024) return '10kb_100kb';
+    return 'gte_100kb';
+  }
+
+  captureDeveloperUtility('developer_workflow_intent_clicked', {
+    action: 'browser_tool_viewed',
+    workflow: 'json_format_validate_minify',
+    tool: 'json_formatter'
+  });
+
   /* ── Toast ── */
   function toast(msg, type = 'success', durationMs = 1800) {
     toastEl.textContent = msg;
@@ -1110,6 +1133,12 @@
       setOutput(pretty);
       setStatus('valid', '✓ Valid JSON');
       showStats(pretty, parsed);
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'format_succeeded',
+        byte_bucket: byteBucket(raw),
+        indent_size: indentSel.value,
+        sort_keys: sortKeysChk.checked
+      });
     } catch (e) {
       clearOutput();
       setStatus('invalid', '✗ Invalid JSON', parseError(e, raw));
@@ -1128,6 +1157,11 @@
       setOutput(minified);
       setStatus('valid', '✓ Valid JSON (minified)');
       showStats(minified, parsed);
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'minify_succeeded',
+        byte_bucket: byteBucket(raw),
+        sort_keys: sortKeysChk.checked
+      });
     } catch (e) {
       clearOutput();
       setStatus('invalid', '✗ Invalid JSON', parseError(e, raw));
@@ -1143,6 +1177,10 @@
       JSON.parse(raw);
       setStatus('valid', '✓ Valid JSON');
       toast('Valid JSON ✓', 'success');
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'validate_succeeded',
+        byte_bucket: byteBucket(raw)
+      });
     } catch (e) {
       setStatus('invalid', '✗ Invalid JSON', parseError(e, raw));
       toast('Invalid JSON ✗', 'error');
@@ -1152,6 +1190,11 @@
   function doCopy() {
     const text = lastOutput || inputArea.value;
     if (!text) { toast('Nothing to copy', 'error'); return; }
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: lastOutput ? 'output' : 'input',
+      byte_bucket: byteBucket(text)
+    });
     navigator.clipboard.writeText(text)
       .then(() => toast('Copied to clipboard ✓'))
       .catch(() => {
@@ -1169,6 +1212,12 @@
   function doDownload() {
     const text = lastOutput || inputArea.value;
     if (!text) { toast('Nothing to download', 'error'); return; }
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'download_clicked',
+      source: lastOutput ? 'output' : 'input',
+      byte_bucket: byteBucket(text),
+      file_type: 'json'
+    });
     const blob = new Blob([text], { type: 'application/json' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
@@ -1214,6 +1263,10 @@
       "tags": ["json", "formatter", "developer", "tool"]
     }, null, 2);
     doFormat();
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'sample_loaded',
+      sample_type: 'json_formatter_default'
+    });
   });
 
   /* ── Keyboard shortcut Ctrl/Cmd+Enter ── */

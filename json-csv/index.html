@@ -330,6 +330,38 @@
   <script>
     let mode = 'json2csv';
 
+    function captureDeveloperUtility(eventName, props = {}) {
+      if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+      window.posthog.capture(eventName, Object.assign({
+        product: 'developer_utility',
+        workflow: 'browser_json_csv_converter',
+        tool: 'json_csv_converter',
+        page_path: '/json-csv/',
+        countability: 'not_a_lead_not_checkout_not_revenue'
+      }, props));
+    }
+
+    function byteBucket(text) {
+      const bytes = new TextEncoder().encode(text || '').length;
+      if (bytes < 1024) return 'lt_1kb';
+      if (bytes < 10 * 1024) return '1kb_10kb';
+      if (bytes < 100 * 1024) return '10kb_100kb';
+      return 'gte_100kb';
+    }
+
+    function rowBucket(rows) {
+      if (rows < 10) return 'lt_10';
+      if (rows < 100) return '10_99';
+      if (rows < 1000) return '100_999';
+      return 'gte_1000';
+    }
+
+    captureDeveloperUtility('developer_workflow_intent_clicked', {
+      action: 'browser_tool_viewed',
+      workflow: 'json_csv_conversion',
+      tool: 'json_csv_converter'
+    });
+
     function setMode(m) {
       mode = m;
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -339,6 +371,10 @@
       document.getElementById('input').value = '';
       document.getElementById('output').value = '';
       setStatus('');
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'mode_changed',
+        mode
+      });
     }
 
     function getDelimiter() {
@@ -468,6 +504,15 @@
           result.split('\n').length - (document.getElementById('includeHeader').checked ? 1 : 0) :
           JSON.parse(result).length;
         setStatus(`✓ Converted ${rows} rows successfully`, 'success');
+        captureDeveloperUtility('developer_tool_action_completed', {
+          action: 'convert_succeeded',
+          mode,
+          delimiter: document.getElementById('delimiter').value,
+          include_header: document.getElementById('includeHeader').checked,
+          flatten_nested: document.getElementById('flattenNested').checked,
+          input_byte_bucket: byteBucket(input),
+          row_count_bucket: rowBucket(rows)
+        });
       } catch (e) {
         setStatus(e.message, 'error');
       }
@@ -485,10 +530,21 @@
         document.getElementById('input').value = 'name,age,city,role\nAlice,30,Paris,Engineer\nBob,25,London,Designer\nCharlie,35,Berlin,Manager\nDiana,28,Tokyo,Developer';
       }
       convert();
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'sample_loaded',
+        mode
+      });
     }
 
     function copyText(id) {
       const el = document.getElementById(id);
+      if (!el.value) { setStatus('Nothing to copy', 'error'); return; }
+      captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+        action: 'copy_clicked',
+        source: id,
+        mode,
+        byte_bucket: byteBucket(el.value)
+      });
       navigator.clipboard.writeText(el.value).then(() => {
         const btn = el.closest('.panel').querySelector('.copy-btn');
         btn.textContent = 'Copied!'; btn.classList.add('copied');
@@ -501,6 +557,12 @@
       if (!output) { setStatus('Nothing to download', 'error'); return; }
       const ext = mode === 'json2csv' ? 'csv' : 'json';
       const type = mode === 'json2csv' ? 'text/csv' : 'application/json';
+      captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+        action: 'download_clicked',
+        mode,
+        file_type: ext,
+        byte_bucket: byteBucket(output)
+      });
       const blob = new Blob([output], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `converted.${ext}`;
@@ -511,6 +573,10 @@
       document.getElementById('input').value = '';
       document.getElementById('output').value = '';
       setStatus('');
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'clear_clicked',
+        mode
+      });
     }
 
     function setStatus(msg, type = '') {

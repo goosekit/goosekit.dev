@@ -55,14 +55,34 @@
 <script>
 (function() {
   var slug = document.body.getAttribute('data-seo-use-case');
+  var workflow = 'api_pagination_debugging';
+  var tool = 'json_formatter';
   function capture(name, props) {
     if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, props || {});
   }
-  capture('seo_use_case_page_viewed', { slug: slug, page_type: 'seo_use_case' });
+  capture('seo_use_case_page_viewed', { slug: slug, page_type: 'seo_use_case', product: tool });
+  capture('developer_workflow_intent_clicked', {
+    slug: slug,
+    workflow: workflow,
+    tool: tool,
+    action: 'api_workflow_use_case_viewed',
+    product: tool,
+    page_type: 'seo_use_case',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  });
   document.addEventListener('click', function(e) {
     var link = e.target.closest('[data-use-case-tool-click]');
     if (!link) return;
     capture('seo_use_case_tool_clicked', { slug: slug, target_url: link.getAttribute('href'), link_text: link.textContent.trim() });
+    capture('developer_workflow_intent_clicked', {
+      slug: slug,
+      workflow: workflow,
+      tool: tool,
+      action: 'browser_tool_from_api_use_case_clicked',
+      product: tool,
+      target_href: link.getAttribute('href') || null,
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    });
   });
 })();
 </script>

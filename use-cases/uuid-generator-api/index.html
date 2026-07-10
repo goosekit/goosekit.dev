@@ -5,12 +5,12 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UUID Generator API for Test Data and Automation | Goosekit</title>
-  <meta name="description" content="Need UUID generation inside scripts, QA fixtures, internal tools, or product workflows? Test Goosekit's UUID endpoint, then request production API access with format and volume details.">
+  <title>UUID Generator Workflow for Test Data and Debugging | Goosekit</title>
+  <meta name="description" content="Generate UUIDs in your browser for test data, mock payloads, database rows, and API debugging. Free, no signup.">
   <link rel="canonical" href="https://goosekit.dev/use-cases/uuid-generator-api/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="UUID Generator API for Test Data and Automation">
-  <meta property="og:description" content="A practical path from one-off browser UUID generation to production UUID API access for test data, fixtures, imports, and workflow automation.">
+  <meta property="og:title" content="UUID Generator Workflow for Test Data and Debugging">
+  <meta property="og:description" content="A practical browser workflow for UUID test data, mock payloads, database rows, and API debugging without signup.">
   <meta property="og:url" content="https://goosekit.dev/use-cases/uuid-generator-api/">
   <meta property="og:site_name" content="Goosekit">
   <script defer src="/posthog.js"></script>
@@ -19,8 +19,8 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "UUID Generator API for Test Data and Automation",
-    "description": "Need UUID generation inside scripts, QA fixtures, internal tools, or product workflows? Test Goosekit's UUID endpoint, then request production API access with format and volume details.",
+    "headline": "UUID Generator Workflow for Test Data and Debugging",
+    "description": "Generate UUIDs in your browser for test data, mock payloads, database rows, and API debugging. Free, no signup.",
     "mainEntityOfPage": "https://goosekit.dev/use-cases/uuid-generator-api/",
     "publisher": { "@type": "Organization", "name": "Goosekit", "url": "https://goosekit.dev" },
     "dateModified": "2026-06-18"
@@ -66,9 +66,9 @@
 <body data-seo-use-case="uuid-generator-api">
 <header class="site-header"><div class="site-header-inner"><a class="site-brand" href="/"><img src="/logo-dark.png" alt="Goosekit"></a><nav class="site-nav"><a href="/tools/">Tools</a><a href="/use-cases/">Use cases</a><a href="/compare/">Compare</a><a href="/blog/">Blog</a></nav></div></header>
 <section class="hero"><div class="wrap">
-  <span class="eyebrow">Production API workflow</span>
-  <h1>UUID generator API for test data and automation</h1>
-  <p class="lead">A browser UUID generator is enough for a one-off fixture. When UUID creation becomes part of a QA script, seed job, import pipeline, internal tool, or product workflow, you need a production API path with format and volume details.</p>
+  <span class="eyebrow">Free browser workflow</span>
+  <h1>UUID generator workflow for test data and debugging</h1>
+  <p class="lead">Use Goosekit's free browser UUID generator for one-off fixtures, mock API payloads, database rows, QA notes, and quick test-data cleanup.</p>
   <div class="cta-row">
     <a class="btn" href="/uuid/?ref=uuid_generator_api_try_browser" data-ph-event="seo_use_case_tool_clicked" data-ph-product="uuid_generator" data-ph-location="uuid_generator_api_browser_tool">Try browser UUID tool first</a>
   </div>
@@ -76,7 +76,7 @@
 <main><div class="wrap grid">
   <article>
     <section class="card">
-      <h2>When a UUID generator API makes sense</h2>
+      <h2>When the UUID generator workflow helps</h2>
       <ul>
         <li>A test-data script needs predictable batches of UUIDs for fixtures, demos, or QA runs.</li>
         <li>An internal tool needs UUIDs for database rows, mock API payloads, or import previews.</li>
@@ -86,54 +86,74 @@
     </section>
 
     <section class="card">
-      <h2>Free testing path</h2>
-      <p>Use the free endpoint to validate response shape, version, casing, and batch format before requesting production access.</p>
-      <pre>POST https://goosekit-uuid.goosekit.workers.dev/generate
-Content-Type: application/json
-
-{
-  "version": "v4",
-  "count": 10,
-  "format": "hyphenated-lowercase"
-}</pre>
+      <h2>Free browser path</h2>
+      <p>Open the browser tool, generate the UUIDs you need, then copy the batch into your fixture, ticket, or mock payload.</p>
+      <pre>Open https://goosekit.dev/uuid/
+Choose count and format
+Generate UUIDs
+Copy the batch into your test data</pre>
       <p class="muted">Do not use UUIDs as passwords, private API keys, bearer tokens, or payment/security secrets. For auth tokens and secrets, use a purpose-built secret generator with enough entropy and server-side controls.</p>
     </section>
 
     <section class="card">
-      <h2>Production request checklist</h2>
+      <h2>Quick workflow checklist</h2>
       <ol class="steps">
-        <li>Confirm the UUID version and format you need: v4, v1, uppercase, lowercase, hyphenated, compact, or GUID-style.</li>
-        <li>Estimate monthly IDs and whether usage is steady, batch-based, bursty, or tied to CI/QA runs.</li>
-        <li>Explain where the IDs go: tests, fixtures, imports, database rows, mock payloads, internal tools, or product workflows.</li>
-        <li>Include commercial context and deadline so production access can be scoped honestly.</li>
+        <li>Confirm the UUID format you need before generating a batch.</li>
+        <li>Generate only the number of IDs you need for the current fixture or mock payload.</li>
+        <li>Copy the batch into tests, fixtures, imports, database seed notes, or API examples.</li>
+        <li>Use JSON or text tools nearby if the UUIDs need to be embedded in a payload.</li>
       </ol>
     </section>
 
     <section class="card">
-      <h2>What the packet builder asks</h2>
-      <p>The builder is short: pick the UUID endpoint, then fill seven required fields so the request can be answered and scoped without a back-and-forth. Bring reply email, expected monthly volume, where it runs, endpoint-specific details, commercial context, paid access expectation, and what breaks without the API.</p>
+      <h2>Related cleanup moves</h2>
+      <p>If the IDs are going into JSON, format the payload after insertion so malformed commas and quotes are caught early.</p>
     </section>
 
     <section class="card note">
-      <h2>Request production access</h2>
-      <p>If this endpoint belongs in a real workflow, send the packet with reply email, UUID version, format, batch size, volume, where it runs, commercial/client-facing use, deadline, and what breaks without access.</p>
+      <h2>Open the free UUID tool</h2>
+      <p>Start with the browser UUID generator. It is free, no signup, and designed for quick test-data and API debugging jobs.</p>
       <p></p>
     </section>
   </article>
   <aside>
-    <section class="card"><h2>API path</h2><div class="tool-list"><a href="/uuid/?ref=uuid_generator_api_sidebar_browser">Browser UUID generator</a><a href="/use-cases/uuid-generator-test-data/">UUID test data workflow</a></div></section>
-    <section class="card related"><h2>Related workflows</h2><a href="/use-cases/api-testing-tools/">API testing tools</a><a href="/use-cases/uuid-generator-test-data/">UUID generator for test data</a><a href="/use-cases/json-formatter-api/">JSON formatter API workflow</a></section>
-    <section class="card"><h2>Lead quality rule</h2><p class="muted">A click is not a lead. Count it only when a real request includes reply email, UUID version, format, volume, production context, commercial use, deadline, and willingness to pay.</p></section>
+    <section class="card"><h2>Tool path</h2><div class="tool-list"><a href="/uuid/?ref=uuid_generator_api_sidebar_browser">Browser UUID generator</a><a href="/use-cases/uuid-generator-test-data/">UUID test data workflow</a></div></section>
+    <section class="card related"><h2>Related workflows</h2><a href="/use-cases/api-testing-tools/">API testing tools</a><a href="/use-cases/uuid-generator-test-data/">UUID generator for test data</a><a href="/use-cases/json-formatter-api/">JSON formatter workflow</a></section>
+    <section class="card"><h2>Privacy note</h2><p class="muted">UUIDs are identifiers, not passwords, private API keys, bearer tokens, or payment/security secrets.</p></section>
   </aside>
 </div></main>
-<footer><div class="wrap">Goosekit - free browser tools and production utility API pilots for developers.</div></footer>
+<footer><div class="wrap">Goosekit - free browser tools for developers.</div></footer>
 <script>
 (function() {
   var slug = document.body.getAttribute('data-seo-use-case');
+  var workflow = 'uuid_generator_api';
+  var tool = 'uuid_generator';
   function capture(name, props) {
     if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, props || {});
   }
-  capture('seo_use_case_page_viewed', { slug: slug, page_type: 'seo_use_case', product: 'goosekit_api' });
+  capture('seo_use_case_page_viewed', { slug: slug, page_type: 'seo_use_case', product: tool });
+  capture('developer_workflow_intent_clicked', {
+    slug: slug,
+    workflow: workflow,
+    tool: tool,
+    action: 'browser_workflow_use_case_viewed',
+    product: tool,
+    page_type: 'seo_use_case',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  });
+  document.querySelectorAll('a[data-ph-event="seo_use_case_tool_clicked"]').forEach(function(link) {
+    link.addEventListener('click', function() {
+      capture('developer_workflow_intent_clicked', {
+        slug: slug,
+        workflow: workflow,
+        tool: tool,
+        action: 'browser_tool_from_api_use_case_clicked',
+        product: tool,
+        target_href: link.getAttribute('href') || null,
+        countability: 'not_a_lead_not_checkout_not_revenue'
+      });
+    });
+  });
 })();
 </script>
 </body>

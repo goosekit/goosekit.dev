@@ -973,6 +973,35 @@ let state = {
   compare: '',
 };
 
+function bucketBytes(bytes) {
+  if (bytes < 1024) return 'lt_1kb';
+  if (bytes < 1024 * 100) return '1kb_100kb';
+  if (bytes < 1024 * 1024) return '100kb_1mb';
+  return 'gt_1mb';
+}
+
+function captureDeveloperUtility(eventName, props) {
+  if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+  window.posthog.capture(eventName, Object.assign({
+    product: 'developer_utility',
+    workflow: 'hash_generator',
+    tool: 'hash_generator',
+    page_path: '/hash/',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  }, props || {}));
+}
+
+function captureHashSuccess(byteLength) {
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'generate_succeeded',
+    mode: state.mode,
+    byte_bucket: bucketBytes(byteLength || 0),
+    algorithms_count: Object.values(state.results).filter(Boolean).length,
+    uses_hmac: state.hmac,
+    has_compare_value: Boolean(state.compare.trim())
+  });
+}
+
 /* ═══════════════════════════════════════════════════════
    DOM refs
    ═══════════════════════════════════════════════════════ */
@@ -1021,6 +1050,13 @@ function buildRows() {
     const val = state.results[id];
     if (!val) return;
     navigator.clipboard.writeText(val).then(() => {
+      captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+        action: 'copy_clicked',
+        mode: state.mode,
+        algorithm: id,
+        uses_hmac: state.hmac,
+        byte_bucket: bucketBytes(state.mode === 'file' && state.fileBuffer ? state.fileBuffer.byteLength : state.text.length)
+      });
       btn.textContent = '✓ Copied';
       btn.classList.add('copied');
       setTimeout(() => {
@@ -1115,6 +1151,7 @@ async function computeHashes(data /* ArrayBuffer */) {
 
   updateCompareStatus();
   computeBadge.classList.remove('visible');
+  captureHashSuccess(data ? data.byteLength : 0);
 }
 
 async function runFromText() {

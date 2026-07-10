@@ -57,10 +57,29 @@
     if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, props || {});
   }
   capture('seo_use_case_page_viewed', { slug: slug, page_type: 'seo_use_case' });
+  capture('developer_workflow_intent_clicked', {
+    product: 'developer_utility',
+    workflow: 'json_formatter_api_responses',
+    tool: 'json_formatter',
+    action: 'api_workflow_use_case_viewed',
+    page_path: window.location.pathname,
+    source: 'use_case_page',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  });
   document.addEventListener('click', function(e) {
     var link = e.target.closest('[data-use-case-tool-click]');
     if (!link) return;
     capture('seo_use_case_tool_clicked', { slug: slug, target_url: link.getAttribute('href'), link_text: link.textContent.trim() });
+    capture('developer_workflow_intent_clicked', {
+      product: 'developer_utility',
+      workflow: 'json_formatter_api_responses',
+      tool: 'json_formatter',
+      action: 'browser_tool_from_api_use_case_clicked',
+      page_path: window.location.pathname,
+      source: 'use_case_page',
+      target_path: link.getAttribute('href'),
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    });
   });
 })();
 </script>

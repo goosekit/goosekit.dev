@@ -5,6 +5,10 @@ Allow: /
 Disallow: /go/
 Disallow: /api/
 Disallow: /pro/
+Disallow: /compare/ship-it-kit-vs-competitors/
+Disallow: /compare/ship-it-kit-vs-free-nextjs-starter/
+Disallow: /compare/ship-it-kit-vs-makerkit/
+Disallow: /compare/ship-it-kit-vs-shipfast/
 Disallow: /billing-health-support/
 Disallow: /billing-reconciliation-query-builder/
 Disallow: /goose-monitor/

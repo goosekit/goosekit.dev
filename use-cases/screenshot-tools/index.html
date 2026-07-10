@@ -261,5 +261,54 @@
   <footer>
     <p>© 2026 <a href="https://goosekit.dev"></a> — Free online tools, zero tracking.</p>
   </footer>
+<script>
+(function() {
+  var workflow = 'screenshot_tools';
+  var tool = 'screenshot_tool';
+  function capture(name, props) {
+    if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, props || {});
+  }
+  capture('developer_workflow_intent_clicked', {
+    slug: 'screenshot-tools',
+    workflow: workflow,
+    tool: tool,
+    action: 'browser_workflow_use_case_viewed',
+    product: tool,
+    page_type: 'seo_use_case',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  });
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    if (!/^\/(screenshot|css-gradient|color-picker|color-palette|tools\/for-content-creators|blog\/free-screenshot-beautifier)\//.test(href)) return;
+    capture('developer_workflow_intent_clicked', {
+      slug: 'screenshot-tools',
+      workflow: workflow,
+      tool: tool,
+      action: 'browser_tool_from_api_use_case_clicked',
+      product: tool,
+      target_href: href,
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    });
+    capture('developer_tool_action_completed', {
+      slug: 'screenshot-tools',
+      workflow: workflow,
+      tool: tool,
+      action: 'tool_link_clicked',
+      target_href: href,
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    });
+    capture('developer_tool_output_exported_or_copied', {
+      slug: 'screenshot-tools',
+      workflow: workflow,
+      tool: tool,
+      action: 'tool_link_destination_selected',
+      target_href: href,
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    });
+  });
+})();
+</script>
 </body>
 </html>

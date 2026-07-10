@@ -426,6 +426,41 @@ const AMBIGUOUS = "0OoIl1";
 
 let history = [];
 
+function captureDeveloperUtility(eventName, props) {
+  if (!window.posthog || typeof window.posthog.capture !== "function") return;
+  window.posthog.capture(eventName, Object.assign({
+    product: "password_generator",
+    page_path: "/password/",
+    countability: "not_a_lead_not_checkout_not_revenue"
+  }, props || {}));
+}
+
+function lengthBucket(len) {
+  if (len < 12) return "lt_12";
+  if (len < 20) return "12_to_19";
+  if (len < 33) return "20_to_32";
+  if (len < 65) return "33_to_64";
+  return "65_to_128";
+}
+
+function characterProfile() {
+  return {
+    uppercase: document.getElementById("uppercase").checked,
+    lowercase: document.getElementById("lowercase").checked,
+    numbers: document.getElementById("numbers").checked,
+    symbols: document.getElementById("symbols").checked,
+    excludes_ambiguous: document.getElementById("noAmbiguous").checked
+  };
+}
+
+function capturePasswordAction(action, extra) {
+  captureDeveloperUtility("developer_tool_action_completed", Object.assign({
+    action: action,
+    length_bucket: lengthBucket(parseInt(document.getElementById("length").value, 10)),
+    character_profile: characterProfile()
+  }, extra || {}));
+}
+
 function getCharset() {
   let charset = "";
   if (document.getElementById("uppercase").checked) charset += UPPER;
@@ -453,6 +488,7 @@ function generatePassword() {
   document.getElementById("password").textContent = pw;
   updateStrength(pw);
   addToHistory(pw);
+  capturePasswordAction("generate_succeeded", { bulk_count: 1 });
   return pw;
 }
 
@@ -461,6 +497,7 @@ function generateMultiple() {
   for (let i = 0; i < 5; i++) passwords.push(generatePassword());
   // Show last one in main display
   document.getElementById("password").textContent = passwords[passwords.length - 1];
+  capturePasswordAction("bulk_generate_succeeded", { bulk_count: passwords.length });
 }
 
 function updateLength() {
@@ -516,6 +553,12 @@ function copyPassword() {
   const pw = document.getElementById("password").textContent;
   if (!pw || pw.startsWith("Click")) return;
   copyText(pw);
+  captureDeveloperUtility("developer_tool_output_exported_or_copied", {
+    action: "copy_clicked",
+    source: "current_password",
+    length_bucket: lengthBucket(pw.length),
+    character_profile: characterProfile()
+  });
 }
 
 function copyText(text) {
@@ -531,6 +574,10 @@ function showToast(msg) {
 }
 
 // Generate on load
+captureDeveloperUtility("developer_workflow_intent_clicked", {
+  action: "password_tool_viewed",
+  workflow: "secure_test_credential_generation"
+});
 generatePassword();
 </script>
 

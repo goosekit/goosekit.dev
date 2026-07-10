@@ -517,6 +517,29 @@
         localStorage.setItem('md-preview-content', md);
     }
 
+    function captureDeveloperUtility(eventName, props = {}) {
+        if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+        window.posthog.capture(eventName, Object.assign({
+            product: 'markdown_preview',
+            page_path: '/markdown/',
+            workflow: 'markdown_preview',
+            tool: 'markdown_preview',
+            countability: 'not_a_lead_not_checkout_not_revenue'
+        }, props));
+    }
+
+    function markdownSizeBucket(text) {
+        const length = (text || '').length;
+        if (length < 500) return 'lt_500_chars';
+        if (length < 2000) return '500_2k_chars';
+        if (length < 10000) return '2k_10k_chars';
+        return 'gte_10k_chars';
+    }
+
+    captureDeveloperUtility('developer_workflow_intent_clicked', {
+        action: 'browser_tool_viewed'
+    });
+
     function insert(before, after) {
         const start = editor.selectionStart;
         const end = editor.selectionEnd;
@@ -543,10 +566,30 @@
         insert('\n| Header 1 | Header 2 | Header 3 |\n| --- | --- | --- |\n| Cell 1 | Cell 2 | Cell 3 |\n', '');
     }
 
-    function copyMarkdown() { navigator.clipboard.writeText(editor.value); }
-    function copyHtml() { navigator.clipboard.writeText(preview.innerHTML); }
+    function copyMarkdown() {
+        captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+            action: 'copy_clicked',
+            source: 'markdown',
+            byte_bucket: markdownSizeBucket(editor.value)
+        });
+        navigator.clipboard.writeText(editor.value);
+    }
+    function copyHtml() {
+        captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+            action: 'copy_clicked',
+            source: 'html',
+            byte_bucket: markdownSizeBucket(preview.textContent || '')
+        });
+        navigator.clipboard.writeText(preview.innerHTML);
+    }
 
     function downloadMd() {
+        captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+            action: 'download_clicked',
+            source: 'markdown',
+            byte_bucket: markdownSizeBucket(editor.value),
+            file_type: 'markdown'
+        });
         const blob = new Blob([editor.value], { type: 'text/markdown' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -555,6 +598,11 @@
     }
 
     function loadSample() {
+        captureDeveloperUtility('developer_tool_action_completed', {
+            action: 'format_succeeded',
+            trigger: 'sample_loaded',
+            byte_bucket: '2k_10k_chars'
+        });
         editor.value = `# Welcome to Markdown Preview
 
 A **free**, fast Markdown editor with live preview. ✨
@@ -609,7 +657,17 @@ Made with ❤️ by [Goosekit](https://goosekit.dev)
         }
     });
 
-    editor.addEventListener('input', render);
+    let hasTrackedMarkdownInput = false;
+    editor.addEventListener('input', function() {
+        render();
+        if (hasTrackedMarkdownInput) return;
+        hasTrackedMarkdownInput = true;
+        captureDeveloperUtility('developer_tool_action_completed', {
+            action: 'format_succeeded',
+            trigger: 'editor_input',
+            byte_bucket: markdownSizeBucket(editor.value)
+        });
+    });
 
     // Restore saved content
     const saved = localStorage.getItem('md-preview-content');
