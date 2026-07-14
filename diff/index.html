@@ -4,14 +4,14 @@
     <link rel="canonical" href="https://goosekit.dev/diff/" />
     <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DiffView — Free Online Text Diff Checker</title>
-  <meta name="description" content="Compare two texts and find the differences. Side-by-side view with line-by-line and word-level highlighting. Free, no signup." />
+  <title>Free Online Text Diff Checker | Compare Text | Goosekit</title>
+  <meta name="description" content="Free online text diff checker. Compare two texts side by side with line-by-line and word-level highlighting. Browser-based, no signup." />
 
   <!-- Open Graph -->
-  <meta property="og:title" content="DiffView — Free Online Text Diff Checker" />
-  <meta property="og:description" content="Compare two texts and find the differences. Side-by-side view with line-by-line and word-level highlighting. Free, no signup." />
+  <meta property="og:title" content="Free Online Text Diff Checker | Goosekit" />
+  <meta property="og:description" content="Compare two texts side by side with line-by-line and word-level highlighting. Browser-based, no signup." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://diffview.app/" />
+  <meta property="og:url" content="https://goosekit.dev/diff/" />
   <meta property="og:site_name" content="Goosekit">
 
   <!-- Schema.org -->
@@ -19,9 +19,9 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "DiffView",
-    "url": "https://diffview.app/",
-    "description": "Compare two texts and find the differences. Side-by-side view with line-by-line and word-level highlighting. Free, no signup.",
+    "name": "Free Online Text Diff Checker",
+    "url": "https://goosekit.dev/diff/",
+    "description": "Compare two texts side by side with line-by-line and word-level highlighting. Browser-based, no signup.",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Any",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -706,13 +706,6 @@
 
 </main>
 
-<section style="max-width:1200px;margin:0 auto 24px;padding:0 20px;">
-  <div style="background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;">
-    <h2 style="font-size:1.05rem;margin-bottom:10px;color:#e6edf3;">Related Guides</h2>
-    <p style="color:#8b949e;line-height:1.7;">Read <a href="/blog/free-online-diff-checker-for-developers/" style="color:#58a6ff;text-decoration:none;">Free Online Diff Checker for Developers</a>, <a href="/blog/free-online-regex-tester/" style="color:#58a6ff;text-decoration:none;">Free Online Regex Tester</a>, and <a href="/blog/best-json-formatter-2026/" style="color:#58a6ff;text-decoration:none;">Best Free JSON Formatter Online</a> for adjacent debugging and comparison workflows.</p>
-  </div>
-</section>
-
 <div id="toast"></div>
 
 <footer>
@@ -734,6 +727,25 @@
 
 // ── Utilities ────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
+
+function captureDeveloperUtility(eventName, props = {}) {
+  if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+  window.posthog.capture(eventName, Object.assign({
+    product: 'developer_utility',
+    workflow: 'browser_text_diff',
+    tool: 'diff_checker',
+    page_path: '/diff/',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  }, props));
+}
+
+function byteBucket(text) {
+  const bytes = new TextEncoder().encode(text || '').length;
+  if (bytes < 1024) return 'lt_1kb';
+  if (bytes < 10 * 1024) return '1kb_10kb';
+  if (bytes < 100 * 1024) return '10kb_100kb';
+  return 'gte_100kb';
+}
 
 function showToast(msg, color = '#238636') {
   const t = $('toast');
@@ -963,6 +975,12 @@ function renderDiff() {
   $('stat-del').textContent  = dels;
   $('stat-unch').textContent = unchanged;
   $('stats-bar').classList.add('visible');
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'compare_succeeded',
+    mode: 'side_by_side',
+    byte_bucket: byteBucket(origText + modText),
+    change_bucket: adds + dels === 0 ? 'zero' : (adds + dels < 10 ? 'lt_10' : (adds + dels < 100 ? '10_99' : 'gte_100'))
+  });
 
   // Build table HTML
   const table = $('diff-table');
@@ -1167,6 +1185,10 @@ $('btn-swap').addEventListener('click', () => {
   updateCharCount('text-left', 'count-left');
   updateCharCount('text-right', 'count-right');
   showToast('Swapped ⇄');
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'swap_clicked',
+    mode: 'diff_inputs'
+  });
 });
 
 $('btn-clear').addEventListener('click', () => {
@@ -1178,12 +1200,23 @@ $('btn-clear').addEventListener('click', () => {
   $('stats-bar').classList.remove('visible');
   lastDiffRows = [];
   showToast('Cleared', '#6e7681');
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'clear_clicked',
+    mode: 'diff_workspace'
+  });
 });
 
 $('btn-copy-unified').addEventListener('click', () => {
   const txt = buildUnifiedDiff();
   if (!txt) { showToast('Run a comparison first.', '#b45309'); return; }
-  navigator.clipboard.writeText(txt).then(() => showToast('Copied to clipboard ✓'));
+  navigator.clipboard.writeText(txt).then(() => {
+    showToast('Copied to clipboard ✓');
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: 'unified_diff',
+      byte_bucket: byteBucket(txt)
+    });
+  });
 });
 
 $('btn-download').addEventListener('click', () => {
@@ -1196,6 +1229,11 @@ $('btn-download').addEventListener('click', () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   showToast('Downloaded diff.patch ↓');
+  captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+    action: 'download_clicked',
+    source: 'unified_diff',
+    byte_bucket: byteBucket(txt)
+  });
 });
 
 $('btn-sample').addEventListener('click', () => {

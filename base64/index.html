@@ -4,12 +4,12 @@
     <link rel="canonical" href="https://goosekit.dev/base64/" />
     <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Base64 Tool — Free Base64 Encoder & Decoder Online</title>
-  <meta name="description" content="Encode and decode Base64 online for free. Text, images, files. URL-safe Base64 support. No signup, runs entirely in your browser." />
+  <title>Free Base64 Encoder & Decoder Online | Goosekit</title>
+  <meta name="description" content="Free Base64 encoder and decoder online for text, images, files, and URL-safe Base64. Browser-based, no signup, no upload." />
 
   <!-- Open Graph -->
-  <meta property="og:title" content="Base64 Tool — Free Base64 Encoder & Decoder Online" />
-  <meta property="og:description" content="Encode and decode Base64 online for free. Text, images, files. URL-safe Base64 support. No signup, runs entirely in your browser." />
+  <meta property="og:title" content="Free Base64 Encoder & Decoder Online | Goosekit" />
+  <meta property="og:description" content="Encode and decode Base64 online for text, images, files, and URL-safe Base64. Browser-based, no signup, no upload." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://goosekit.dev/base64/" />
   <meta property="og:site_name" content="Goosekit">
@@ -19,8 +19,8 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Base64 Tool",
-    "description": "Encode and decode Base64 online for free. Text, images, files. URL-safe Base64 support. No signup, runs entirely in your browser.",
+    "name": "Free Base64 Encoder and Decoder",
+    "description": "Encode and decode Base64 online for text, images, files, and URL-safe Base64. Browser-based, no signup, no upload.",
     "url": "https://goosekit.dev/base64/",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "All",
@@ -836,6 +836,25 @@
     setTimeout(() => t.classList.remove('show'), duration);
   }
 
+  function captureDeveloperUtility(eventName, props = {}) {
+    if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+    window.posthog.capture(eventName, Object.assign({
+      product: 'developer_utility',
+      workflow: 'browser_base64_encode_decode',
+      tool: 'base64_encoder_decoder',
+      page_path: '/base64/',
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    }, props));
+  }
+
+  function byteBucket(text) {
+    const bytes = new TextEncoder().encode(text || '').length;
+    if (bytes < 1024) return 'lt_1kb';
+    if (bytes < 10 * 1024) return '1kb_10kb';
+    if (bytes < 100 * 1024) return '10kb_100kb';
+    return 'gte_100kb';
+  }
+
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -933,6 +952,11 @@
     try {
       outputArea.value = encodeBase64(input, urlSafeCb.checked);
       updateStats();
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'convert_succeeded',
+        mode: urlSafeCb.checked ? 'url_safe_encode' : 'standard_encode',
+        byte_bucket: byteBucket(input)
+      });
     } catch (e) {
       showToast('❌ Encode error: ' + e.message);
     }
@@ -947,6 +971,11 @@
       outputArea.value = decodeBase64(input);
       detectBanner.classList.remove('visible');
       updateStats();
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'decode_succeeded',
+        mode: 'text_decode',
+        byte_bucket: byteBucket(input)
+      });
     } catch (e) {
       showToast('❌ Invalid Base64 input');
     }
@@ -959,10 +988,19 @@
     outputArea.value = '';
     detectBanner.classList.remove('visible');
     updateStats();
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'clear_clicked',
+      mode: 'text'
+    });
   });
 
   document.getElementById('copyOutputBtn').addEventListener('click', () => {
     if (!outputArea.value) { showToast('⚠️ Nothing to copy'); return; }
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: 'text_output',
+      byte_bucket: byteBucket(outputArea.value)
+    });
     copyText(outputArea.value);
   });
 
@@ -1019,6 +1057,12 @@
       // b64 part length
       const b64part = dataUri.split(',')[1] || '';
       document.getElementById('statImgB64Len').textContent = formatBytes(b64part.length);
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'convert_succeeded',
+        mode: 'image_to_data_uri',
+        byte_bucket: byteBucket(b64part),
+        source: 'image_file'
+      });
     };
     reader.readAsDataURL(file);
   }
@@ -1042,6 +1086,11 @@
   document.getElementById('copyDataUriBtn').addEventListener('click', () => {
     const val = dataUriOutput.textContent;
     if (!val) { showToast('⚠️ No data URI to copy'); return; }
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: 'data_uri_output',
+      byte_bucket: byteBucket(val)
+    });
     copyText(val);
   });
 
@@ -1085,6 +1134,12 @@
       document.getElementById('imgInfoDecode').textContent =
         'Dimensions: ' + testImg.naturalWidth + ' × ' + testImg.naturalHeight + 'px' +
         ' · Base64 length: ' + formatBytes(b64part.length);
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'decode_succeeded',
+        mode: 'image_decode',
+        byte_bucket: byteBucket(b64part),
+        source: 'image_base64'
+      });
     };
     testImg.onerror = () => {
       imgDecodeError.textContent = '❌ Could not decode image. Make sure you paste a valid data URI (data:image/…;base64,…) or raw Base64 of an image.';
@@ -1112,6 +1167,11 @@
     a.href = downloadDataUri;
     a.download = 'decoded-image.' + ext;
     a.click();
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'download_clicked',
+      source: 'decoded_image',
+      file_type: ext
+    });
   });
 
   // ── Keyboard shortcut: Ctrl+Enter to encode ───────────────────────────────

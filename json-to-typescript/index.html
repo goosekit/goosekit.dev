@@ -422,6 +422,25 @@
   const tsOutput  = $('tsOutput');
   let rawOutput = '';
 
+  function captureDeveloperUtility(eventName, props = {}) {
+    if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+    window.posthog.capture(eventName, Object.assign({
+      product: 'developer_utility',
+      workflow: 'browser_json_to_typescript',
+      tool: 'json_to_typescript_converter',
+      page_path: '/json-to-typescript/',
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    }, props));
+  }
+
+  function byteBucket(text) {
+    const bytes = new TextEncoder().encode(text || '').length;
+    if (bytes < 1024) return 'lt_1kb';
+    if (bytes < 10 * 1024) return '1kb_10kb';
+    if (bytes < 100 * 1024) return '10kb_100kb';
+    return 'gte_100kb';
+  }
+
   // Debounced convert
   let timer;
   jsonInput.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(convert, 250); });
@@ -473,6 +492,14 @@
       generateInterface(opts.rootName, parsed, interfaces, seen, opts);
       rawOutput = interfaces.join('\n\n') + '\n';
       tsOutput.innerHTML = highlightTS(rawOutput);
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'convert_succeeded',
+        mode: opts.useType ? 'type_alias' : 'interface',
+        byte_bucket: byteBucket(raw),
+        export_enabled: opts.useExport ? 'true' : 'false',
+        readonly_enabled: opts.readonly ? 'true' : 'false',
+        optional_enabled: opts.allOpt ? 'true' : 'false'
+      });
     } catch (err) {
       tsOutput.innerHTML = '';
       const el = document.createElement('div');
@@ -625,7 +652,14 @@
 
   window.copyOutput = function() {
     if (!rawOutput) return showToast('Nothing to copy');
-    navigator.clipboard.writeText(rawOutput).then(() => showToast('Copied to clipboard!')).catch(() => {
+    navigator.clipboard.writeText(rawOutput).then(() => {
+      showToast('Copied to clipboard!');
+      captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+        action: 'copy_clicked',
+        source: 'typescript_output',
+        byte_bucket: byteBucket(rawOutput)
+      });
+    }).catch(() => {
       // Fallback
       const ta = document.createElement('textarea');
       ta.value = rawOutput;
@@ -634,6 +668,11 @@
       document.execCommand('copy');
       document.body.removeChild(ta);
       showToast('Copied to clipboard!');
+      captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+        action: 'copy_clicked',
+        source: 'typescript_output',
+        byte_bucket: byteBucket(rawOutput)
+      });
     });
   };
 
@@ -646,6 +685,11 @@
     a.click();
     URL.revokeObjectURL(a.href);
     showToast('Downloaded!');
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'download_clicked',
+      source: 'typescript_output',
+      byte_bucket: byteBucket(rawOutput)
+    });
   };
 
   window.clearInput = function() {
@@ -653,6 +697,10 @@
     tsOutput.innerHTML = '';
     rawOutput = '';
     jsonInput.focus();
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'clear_clicked',
+      mode: 'typescript_workspace'
+    });
   };
 
   window.loadSample = function() {
@@ -686,6 +734,10 @@
     }, null, 2);
     convert();
     showToast('Sample loaded!');
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'sample_loaded',
+      mode: 'nested_json'
+    });
   };
 
   function showToast(msg) {

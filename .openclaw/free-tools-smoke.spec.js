@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
-const base = 'http://127.0.0.1:4173';
-const pages = ['/', '/tools/', '/all-tools/', '/json/', '/regex/', '/hash/', '/base64/', '/jwt/', '/password/', '/qr-code/', '/image-compressor/', '/screenshot/', '/robots.txt', '/sitemap.xml'];
+const base = process.env.GOOSEKIT_SMOKE_BASE || 'http://127.0.0.1:8765';
+const pages = ['/', '/tools/', '/all-tools/', '/json/', '/regex/', '/hash/', '/base64/', '/jwt/', '/diff/', '/url-encode/', '/curl-converter/', '/password/', '/qr-code/', '/image-compressor/', '/screenshot/', '/robots.txt', '/sitemap.xml'];
 
 test.describe('Goosekit free tools reset smoke', () => {
   for (const path of pages) {

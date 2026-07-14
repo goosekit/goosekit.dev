@@ -426,12 +426,35 @@
     const urlParser = document.getElementById('url-parser');
     const parserBody = document.getElementById('parser-body');
 
+    function captureDeveloperUtility(eventName, props = {}) {
+        if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+        window.posthog.capture(eventName, Object.assign({
+            product: 'developer_utility',
+            workflow: 'browser_url_encode_decode',
+            tool: 'url_encoder_decoder',
+            page_path: '/url-encode/',
+            countability: 'not_a_lead_not_checkout_not_revenue'
+        }, props));
+    }
+
+    function byteBucket(text) {
+        const bytes = new TextEncoder().encode(text || '').length;
+        if (bytes < 1024) return 'lt_1kb';
+        if (bytes < 10 * 1024) return '1kb_10kb';
+        if (bytes < 100 * 1024) return '10kb_100kb';
+        return 'gte_100kb';
+    }
+
     function setMode(mode) {
         currentMode = mode;
         document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
         document.getElementById('tab-' + mode).classList.add('active');
         if (decoded.value) encode();
         else if (encoded.value) decodeInput();
+        captureDeveloperUtility('developer_tool_action_completed', {
+            action: 'mode_changed',
+            mode: currentMode
+        });
     }
 
     function encode() {
@@ -445,6 +468,11 @@
             encoded.value = result;
             updateStats(text, result);
             tryParseURL(text);
+            captureDeveloperUtility('developer_tool_action_completed', {
+                action: 'convert_succeeded',
+                mode: currentMode + '_encode',
+                byte_bucket: byteBucket(text)
+            });
         } catch(e) {
             encoded.value = '⚠️ Error: ' + e.message;
         }
@@ -466,6 +494,11 @@
             decoded.value = result;
             updateStats(result, text);
             tryParseURL(result);
+            captureDeveloperUtility('developer_tool_action_completed', {
+                action: 'decode_succeeded',
+                mode: currentMode + '_decode',
+                byte_bucket: byteBucket(text)
+            });
         } catch(e) {
             decoded.value = '⚠️ Error: ' + e.message;
         }
@@ -515,6 +548,13 @@
 
     function copyField(id) {
         const el = document.getElementById(id);
+        if (el.value) {
+            captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+                action: 'copy_clicked',
+                source: id === 'encoded' ? 'encoded_output' : 'decoded_output',
+                byte_bucket: byteBucket(el.value)
+            });
+        }
         navigator.clipboard.writeText(el.value);
     }
 
@@ -522,6 +562,11 @@
         document.getElementById(id).value = '';
         decoded.value = ''; encoded.value = '';
         stats.innerHTML = ''; hideParser();
+        captureDeveloperUtility('developer_tool_action_completed', {
+            action: 'clear_clicked',
+            mode: currentMode,
+            source: id
+        });
     }
     </script>
 </body>

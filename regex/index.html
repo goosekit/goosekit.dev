@@ -880,6 +880,24 @@
   let replaceMode  = false;
   let currentMatches = [];
 
+  function captureDeveloperUtility(eventName, props = {}) {
+    if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+    window.posthog.capture(eventName, Object.assign({
+      product: 'developer_utility',
+      workflow: 'browser_regex_testing',
+      tool: 'regex_tester',
+      page_path: '/regex/',
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    }, props));
+  }
+
+  function matchBucket(count) {
+    if (count === 0) return 'zero';
+    if (count < 10) return 'lt_10';
+    if (count < 100) return '10_99';
+    return 'gte_100';
+  }
+
   // ── Common patterns data ──────────────────────────────────────────────────
   const PATTERNS = [
     { name: 'Email',       regex: '[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}', flags: 'gi' },
@@ -939,6 +957,10 @@
         });
         testInput.focus();
         evaluate();
+        captureDeveloperUtility('developer_tool_action_completed', {
+          action: 'sample_loaded',
+          mode: 'pattern_library'
+        });
       });
       patternsGrid.appendChild(div);
     });
@@ -1035,6 +1057,12 @@
 
     renderHighlights(text, currentMatches);
     renderMatchList(currentMatches);
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'format_succeeded',
+      mode: 'match_preview',
+      match_bucket: matchBucket(currentMatches.length),
+      flags_count: currentFlags.size
+    });
 
     // Replace preview
     if (replaceMode) updateReplace(re, text);
@@ -1150,6 +1178,11 @@
     const re = buildRegex();
     if (!re) return;
     updateReplace(re, testInput.value);
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'convert_succeeded',
+      mode: 'replace_all',
+      match_bucket: matchBucket(currentMatches.length)
+    });
   });
 
   btnReplace.addEventListener('click', () => {
@@ -1163,6 +1196,10 @@
     } else {
       replaceResult.classList.remove('visible');
     }
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'mode_changed',
+      mode: replaceMode ? 'replace_enabled' : 'replace_disabled'
+    });
   });
 
   // ── Copy regex ────────────────────────────────────────────────────────────
@@ -1171,6 +1208,11 @@
     if (!pattern) { showToast('Nothing to copy!'); return; }
     const flags = [...currentFlags].join('');
     const str = '/' + pattern + '/' + flags;
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: 'regex_pattern',
+      flags_count: currentFlags.size
+    });
     navigator.clipboard.writeText(str).then(() => showToast('Copied: ' + str)).catch(() => {
       // Fallback
       const ta = document.createElement('textarea');
@@ -1221,6 +1263,10 @@
     errorMsg.textContent = '';
     regexRow.classList.remove('error');
     evaluate();
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'clear_clicked',
+      mode: 'regex_workspace'
+    });
   });
 
   // ── Input listeners ───────────────────────────────────────────────────────

@@ -744,6 +744,25 @@
             REVERSE_NAMED[entity] = char;
         }
 
+        function captureDeveloperUtility(eventName, props = {}) {
+            if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+            window.posthog.capture(eventName, Object.assign({
+                product: 'developer_utility',
+                workflow: 'browser_html_entity_encode_decode',
+                tool: 'html_entity_encoder_decoder',
+                page_path: '/html-entity/',
+                countability: 'not_a_lead_not_checkout_not_revenue'
+            }, props));
+        }
+
+        function byteBucket(text) {
+            const bytes = new TextEncoder().encode(text || '').length;
+            if (bytes < 1024) return 'lt_1kb';
+            if (bytes < 10 * 1024) return '1kb_10kb';
+            if (bytes < 100 * 1024) return '10kb_100kb';
+            return 'gte_100kb';
+        }
+
         function setMode(mode) {
             currentMode = mode;
             document.querySelectorAll('.mode-toggle button').forEach(b => {
@@ -763,6 +782,10 @@
                 document.getElementById('input').placeholder = 'Paste HTML entities here, e.g. &amp;lt;div&amp;gt;...';
             }
             process();
+            captureDeveloperUtility('developer_tool_action_completed', {
+                action: 'mode_changed',
+                mode: currentMode
+            });
         }
 
         function setEntityType(type) {
@@ -771,6 +794,10 @@
                 b.classList.toggle('active', b.dataset.type === type);
             });
             process();
+            captureDeveloperUtility('developer_tool_action_completed', {
+                action: 'mode_changed',
+                mode: currentEntityType
+            });
         }
 
         function encodeToEntities(text, type) {
@@ -830,6 +857,13 @@
             document.getElementById('output').value = output;
             document.getElementById('inputCount').textContent = input.length + ' chars';
             document.getElementById('outputCount').textContent = output.length + ' chars';
+            if (input) {
+                captureDeveloperUtility('developer_tool_action_completed', {
+                    action: currentMode === 'encode' ? 'convert_succeeded' : 'decode_succeeded',
+                    mode: currentMode === 'encode' ? currentEntityType + '_encode' : 'entity_decode',
+                    byte_bucket: byteBucket(input)
+                });
+            }
 
             // Live preview: always try to render the decoded HTML
             const preview = document.getElementById('preview');
@@ -849,12 +883,22 @@
             }
             navigator.clipboard.writeText(output).then(() => {
                 showToast('Copied to clipboard!', 'success');
+                captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+                    action: 'copy_clicked',
+                    source: 'entity_output',
+                    byte_bucket: byteBucket(output)
+                });
             }).catch(() => {
                 // Fallback
                 const ta = document.getElementById('output');
                 ta.select();
                 document.execCommand('copy');
                 showToast('Copied to clipboard!', 'success');
+                captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+                    action: 'copy_clicked',
+                    source: 'entity_output',
+                    byte_bucket: byteBucket(output)
+                });
             });
         }
 
@@ -864,6 +908,10 @@
             document.getElementById('preview').textContent = '';
             document.getElementById('inputCount').textContent = '0 chars';
             document.getElementById('outputCount').textContent = '0 chars';
+            captureDeveloperUtility('developer_tool_action_completed', {
+                action: 'clear_clicked',
+                mode: 'html_entity_workspace'
+            });
         }
 
         function showToast(msg, type) {

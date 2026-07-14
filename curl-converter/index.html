@@ -562,6 +562,25 @@
   const langTabs  = document.getElementById('langTabs');
   const codePanels= document.getElementById('codePanels');
 
+  function captureDeveloperUtility(eventName, props = {}) {
+    if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+    window.posthog.capture(eventName, Object.assign({
+      product: 'developer_utility',
+      workflow: 'browser_curl_converter',
+      tool: 'curl_converter',
+      page_path: '/curl-converter/',
+      countability: 'not_a_lead_not_checkout_not_revenue'
+    }, props));
+  }
+
+  function commandBucket(text) {
+    const bytes = new TextEncoder().encode(text || '').length;
+    if (bytes < 1024) return 'lt_1kb';
+    if (bytes < 10 * 1024) return '1kb_10kb';
+    if (bytes < 100 * 1024) return '10kb_100kb';
+    return 'gte_100kb';
+  }
+
   // ── Build tabs + panels ──
   LANGUAGES.forEach((lang, i) => {
     const tab = document.createElement('button');
@@ -599,6 +618,14 @@
     if (!btn) return;
     const lang = btn.dataset.lang;
     const raw = rawCode[lang] || '';
+    if (raw) {
+      captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+        action: 'copy_clicked',
+        source: 'generated_code',
+        target_language: lang,
+        byte_bucket: commandBucket(raw)
+      });
+    }
     navigator.clipboard.writeText(raw).then(() => {
       btn.classList.add('copied');
       const svg = btn.querySelector('svg');
@@ -617,6 +644,10 @@
     chip.addEventListener('click', () => {
       input.value = EXAMPLES[chip.dataset.example];
       convert();
+      captureDeveloperUtility('developer_tool_action_completed', {
+        action: 'sample_loaded',
+        mode: chip.dataset.example || 'example'
+      });
     });
   });
 
@@ -626,6 +657,10 @@
     input.value = '';
     outputSec.classList.remove('visible');
     errorMsg.classList.remove('visible');
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'clear_clicked',
+      mode: 'curl_input'
+    });
   });
   input.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') convert();
@@ -1064,6 +1099,15 @@
 
     outputSec.classList.add('visible');
     outputSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    captureDeveloperUtility('developer_tool_action_completed', {
+      action: 'convert_succeeded',
+      mode: 'curl_to_code',
+      method: parsed.method,
+      has_headers: Object.keys(parsed.headers).length > 0,
+      has_body: Boolean(parsed.data || parsed.isFormData),
+      language_count: LANGUAGES.length,
+      byte_bucket: commandBucket(val)
+    });
   }
 
   function showError(msg) {

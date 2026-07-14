@@ -1130,6 +1130,25 @@ function minifyTokens(tokens) {
 // ─── UI State ───
 let lastFormatted = '';
 
+function captureDeveloperUtility(eventName, props = {}) {
+  if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+  window.posthog.capture(eventName, Object.assign({
+    product: 'developer_utility',
+    workflow: 'browser_sql_formatter',
+    tool: 'sql_formatter',
+    page_path: '/sql-formatter/',
+    countability: 'not_a_lead_not_checkout_not_revenue'
+  }, props));
+}
+
+function byteBucket(text) {
+  const bytes = new TextEncoder().encode(text || '').length;
+  if (bytes < 1024) return 'lt_1kb';
+  if (bytes < 10 * 1024) return '1kb_10kb';
+  if (bytes < 100 * 1024) return '10kb_100kb';
+  return 'gte_100kb';
+}
+
 function getIndent() {
   const v = document.getElementById('indent-select').value;
   return v === 'tab' ? '\t' : ' '.repeat(parseInt(v));
@@ -1150,6 +1169,12 @@ function formatSQL() {
   const formatted = formatTokens(tokens, getIndent(), getCase());
   lastFormatted = formatted;
   document.getElementById('sql-output').innerHTML = highlightSQL(formatted);
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'format_succeeded',
+    mode: 'pretty',
+    byte_bucket: byteBucket(input),
+    keyword_case: getCase()
+  });
 }
 
 function minifySQL() {
@@ -1159,12 +1184,22 @@ function minifySQL() {
   const minified = minifyTokens(tokens);
   lastFormatted = minified;
   document.getElementById('sql-output').innerHTML = highlightSQL(minified);
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'minify_succeeded',
+    mode: 'minify',
+    byte_bucket: byteBucket(input)
+  });
 }
 
 function copyOutput() {
   if (!lastFormatted) return;
   navigator.clipboard.writeText(lastFormatted).then(() => {
     showToast('Copied to clipboard!');
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: 'formatted_sql',
+      byte_bucket: byteBucket(lastFormatted)
+    });
   }).catch(() => {
     // Fallback
     const ta = document.createElement('textarea');
@@ -1174,6 +1209,11 @@ function copyOutput() {
     document.execCommand('copy');
     document.body.removeChild(ta);
     showToast('Copied to clipboard!');
+    captureDeveloperUtility('developer_tool_output_exported_or_copied', {
+      action: 'copy_clicked',
+      source: 'formatted_sql',
+      byte_bucket: byteBucket(lastFormatted)
+    });
   });
 }
 
@@ -1189,11 +1229,19 @@ function clearAll() {
   document.getElementById('sql-input').value = '';
   document.getElementById('sql-output').innerHTML = '<span style="color:var(--text-muted)">Formatted SQL will appear here…</span>';
   lastFormatted = '';
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'clear_clicked',
+    mode: 'sql_workspace'
+  });
 }
 
 function loadSample() {
   document.getElementById('sql-input').value = `SELECT u.id, u.name, u.email, COUNT(o.id) AS order_count, SUM(o.total) AS total_spent, COALESCE(a.city, 'Unknown') AS city FROM users u LEFT JOIN orders o ON u.id = o.user_id AND o.status = 'completed' LEFT JOIN addresses a ON u.id = a.user_id AND a.is_primary = true WHERE u.created_at >= '2024-01-01' AND u.active = true AND (u.role = 'customer' OR u.role = 'vip') GROUP BY u.id, u.name, u.email, a.city HAVING COUNT(o.id) > 5 ORDER BY total_spent DESC LIMIT 50 OFFSET 0;`;
   formatSQL();
+  captureDeveloperUtility('developer_tool_action_completed', {
+    action: 'sample_loaded',
+    mode: 'sql_query'
+  });
 }
 
 function showToast(msg) {
