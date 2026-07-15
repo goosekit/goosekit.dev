@@ -103,7 +103,7 @@
             var external = link[1].indexOf('http') === 0;
             return '<a href="' + link[1] + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' + link[0] + '</a>';
           }).join('') +
-          '<a class="nav-cta" href="/tools/">Browse tools</a>' +
+          '<a href="/all-tools/">All tools</a>' +
         '</nav>' +
       '</div>';
     return header;
