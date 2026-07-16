@@ -11,6 +11,14 @@ COMMERCIAL_RE = re.compile(
     r"(/go/|/ship-it-kit|/stripe-|/billing-|/pro/|\bcheckout\b|buy now|request .*review|monthly support)",
     re.I,
 )
+COMMERCIAL_LINK_PREFIXES = (
+    "/go/",
+    "/pro/",
+    "/ship-it-kit",
+    "/stripe-",
+    "/billing-",
+    "/api/",
+)
 EXCLUDED_PREFIXES = (
     "blog/",
     "go/",
@@ -122,6 +130,9 @@ def main():
         for href in parser.links:
             if href.startswith(("http://", "https://", "mailto:", "tel:", "#")):
                 continue
+            local_path = urlsplit(href).path
+            if local_path.startswith(COMMERCIAL_LINK_PREFIXES):
+                failures.append(f"{rel}: free page links to commercial route {href}")
             if not local_target_exists(href):
                 failures.append(f"{rel}: broken local link {href}")
 

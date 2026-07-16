@@ -7,8 +7,12 @@ import sys
 PAGES = [
     "/",
     "/tools/",
+    "/all-tools/",
+    "/use-cases/",
     "/compare/",
     "/json/",
+    "/json-to-typescript/",
+    "/json-yaml/",
     "/regex/",
     "/base64/",
     "/jwt/",
